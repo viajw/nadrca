@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NADRCA PROCESS</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <style>
+        :root {
+            --primary: #00c73c;
+            --bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --text: #222;
+            --sub-text: #666;
+            --bubble-bg: #f1f3f5;
+        }
+
+        body {
+            font-family: 'Pretendard', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 500px;
+            background: var(--card-bg);
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            padding: 24px;
+            box-sizing: border-box;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .logo { font-size: 32px; margin-bottom: 8px; }
+        h1 { font-size: 24px; color: var(--primary); margin: 0; }
+        .ver { font-size: 12px; color: #aaa; }
+
+        .quote-box {
+            background: #e9f7ef;
+            padding: 16px;
+            border-radius: 16px;
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 20px;
+            line-height: 1.5;
+            color: #377d51;
+            font-weight: 500;
+        }
+
+        .safe-msg {
+            text-align: center;
+            font-size: 13px;
+            color: #999;
+            margin-bottom: 24px;
+        }
+
+        .step-card {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 20px;
+            border: 2px solid #eee;
+            border-radius: 20px;
+            margin-bottom: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .step-card input { display: none; }
+
+        .step-card.checked {
+            border-color: var(--primary);
+            background-color: #f0fff4;
+        }
+
+        .tag {
+            align-self: flex-start;
+            font-size: 15px; 
+            font-weight: 800;
+            padding: 6px 14px; 
+            border-radius: 10px;
+            background-color: var(--primary);
+            color: white;
+            transition: 0.2s;
+            letter-spacing: -0.02em;
+        }
+
+        .question {
+            font-size: 18px;
+            font-weight: 700;
+            line-height: 1.4;
+            margin-top: 4px;
+        }
+
+        .prompt-bubble {
+            background: var(--bubble-bg);
+            padding: 14px;
+            border-radius: 14px;
+            font-size: 15px;
+            color: #555;
+            margin-top: 4px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .prompt-icon {
+            font-size: 18px;
+            line-height: 1.4;
+        }
+        
+        .prompt-text {
+            flex: 1;
+            line-height: 1.5;
+        }
+
+        #final-msg {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            background: var(--primary);
+            color: white;
+            border-radius: 20px;
+            margin-top: 20px;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .reset-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            background: #eee;
+            border-radius: 12px;
+            margin-top: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            color: #666;
+            font-size: 15px;
+        }
+
+        .pause-btn {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 16px;
+            border: none;
+            border-radius: 14px;
+            background: #f1f3f5;
+            color: #555;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .pause-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.25s ease-out;
+        }
+
+        .pause-popup {
+            background: #ffffff;
+            padding: 28px 24px;
+            border-radius: 22px;
+            max-width: 320px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .pause-text {
+            font-size: 15px;
+            line-height: 1.7;
+            color: #333;
+            margin-bottom: 24px;
+        }
+
+        .pause-close-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            background: #00c73c;
+            color: white;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <div class="logo">🫶</div>
+        <h1>NADRCA PROCESS</h1>
+        <div class="ver">흔들릴 때 쓰는 마음 회복 루틴</div>
+    </header>
+
+    <div class="quote-box">
+        "회피가 아닌 직면으로, 집착이 아닌 선택으로.<br>
+        지금 이 순간의 주도권을 되찾으세요.<br>
+    </div>
+
+    <div class="safe-msg">
+        전부 안 해도 괜찮아요. 지금 필요한 단계까지만 해도 충분해요.
+    </div>
+
+    <button class="pause-btn" onclick="openPause()">⏸ PAUSE (잠시 멈추기)</button>
+
+    <div id="pause-overlay" class="pause-overlay" onclick="closePause(event)">
+      <div class="pause-popup">
+        <p class="pause-text">
+          지금 이 순간,<br>
+          아무것도 고치지 않아도 괜찮아요.<br><br>
+          가능하면<br>
+          숨 한 번만 느껴보세요.<br><br>
+          준비되면,<br>
+          다시 돌아와도 되고<br>
+          그냥 나가도 괜찮아요.
+        </p>
+        <button class="pause-close-btn" onclick="closePause()">돌아가기</button>
+      </div>
+    </div>    
+
+    <div id="steps">
+        <label class="step-card">
+            <input type="checkbox" onchange="toggleStep(this)">
+            <span class="tag">NOTICE (알아차림)</span>
+            <span class="question">생각 말고, 몸의 신호를 먼저 알아차렸는가?</span>
+            <div class="prompt-bubble">
+                <span class="prompt-icon">🗣️</span>
+                <span class="prompt-text">"지금 내 몸 어디가 긴장되거나 떨리고 있지?"</span>
+            </div>
+        </label>
+
+        <label class="step-card">
+            <input type="checkbox" onchange="toggleStep(this)">
+            <span class="tag">ACCEPT (수용)</span>
+            <span class="question">지금 이 감정을 당장 없애지 않아도 된다고 허용했는가?</span>
+            <div class="prompt-bubble">
+                <span class="prompt-icon">🗣️</span>
+                <span class="prompt-text">"불편한 마음이 여기 잠시 머물러도 괜찮아."</span>
+            </div>
+        </label>
+
+        <label class="step-card">
+            <input type="checkbox" onchange="toggleStep(this)">
+            <span class="tag">DEFUSE+NAME (분리+명명)</span>
+            <span class="question">이 감정을 ‘나’와 분리해 신호로 인식하고,<br>진지하지도, 해롭지도 않은 이름을 붙였는가?</span>
+            <div class="prompt-bubble">
+                <span class="prompt-icon">🗣️</span>
+                <span class="prompt-text">“아, 또 ‘과잉걱정 알림’이네.<br>이건 내가 아니라 그냥 신호야.”</span>
+            </div>
+        </label>
+
+        <label class="step-card">
+            <input type="checkbox" onchange="toggleStep(this)">
+            <span class="tag">REFRAME (재해석)</span>
+            <span class="question">최선은 아니어도 최악은 아니라는 점을 찾아냈는가?</span>
+            <div class="prompt-bubble">
+                <span class="prompt-icon">🗣️</span>
+                <span class="prompt-text">"이게 최악은 아니잖아? 이 정도에서 막았으니 럭키비키."</span>
+            </div>
+        </label>
+
+        <label class="step-card">
+            <input type="checkbox" onchange="toggleStep(this)">
+            <span class="tag">CHOOSE (선택)</span>
+            <span class="question">통제 가능한 ‘지금 이 순간의 가치’를 선택했는가?</span>
+            <div class="prompt-bubble">
+                <span class="prompt-icon">🗣️</span>
+                <span class="prompt-text">"상황은 못 바꿔도, 지금 내 태도는 내가 고를 수 있어."</span>
+            </div>
+        </label>
+
+        <label class="step-card">
+            <input type="checkbox" onchange="toggleStep(this)" data-act="true">
+            <span class="tag">ACT (행동)</span>
+            <span class="question">잘하려 하지 말고, 가장 작은 행동을 시작했는가?</span>
+            <div class="prompt-bubble">
+                <span class="prompt-icon">🗣️</span>
+                <span class="prompt-text">"결과 상관없이, 지금 당장 할 수 있는 딱 하나는?"</span>
+            </div>
+        </label>
+    </div>
+
+    <div id="final-msg">
+        <h3>지금, 중심으로 돌아왔습니다</h3>
+        <p>완벽하지 않아도 괜찮은 선택을 했어요.<br>이 순간의 주도권은 다시 당신에게 있습니다. 🫶</p>
+    </div>
+
+    <button class="reset-btn" onclick="resetAll()">새로 시작하기</button>
+</div>
+
+<script>
+    const STORAGE_KEY = 'nadrca-state';
+
+    // 1. 상태 저장 함수
+    function saveState() {
+        const checkboxes = document.querySelectorAll('#steps input[type="checkbox"]');
+        const state = {
+            steps: Array.from(checkboxes).map(cb => cb.checked),
+            updatedAt: Date.now()
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // 2. 상태 복원 함수
+    function restoreState() {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return;
+
+        try {
+            const state = JSON.parse(saved);
+            const checkboxes = document.querySelectorAll('#steps input[type="checkbox"]');
+            state.steps.forEach((checked, i) => {
+                if (checkboxes[i]) {
+                    checkboxes[i].checked = checked;
+                    if (checked) checkboxes[i].closest('.step-card').classList.add('checked');
+                }
+            });
+            checkCompletion();
+        } catch (e) {
+            console.warn('NADRCA state restore failed');
+        }
+    }
+
+    // 3. 단계 토글 (중복 제거됨)
+    function toggleStep(checkbox) {
+        const card = checkbox.closest('.step-card');
+        card.classList.toggle('checked', checkbox.checked);
+        saveState();       
+        checkCompletion();
+    }
+
+    // 4. 완료 체크
+    function checkCompletion() {
+        const all = document.querySelectorAll('#steps input[type="checkbox"]');
+        const act = document.querySelector('#steps input[data-act="true"]');
+        const completed = act.checked || Array.from(all).every(c => c.checked);
+
+        document.getElementById('final-msg').style.display = completed ? 'block' : 'none';
+        if (completed) {
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        }
+    }
+
+    // 5. 전체 리셋
+    function resetAll() {
+        document.querySelectorAll('#steps input').forEach(c => c.checked = false);
+        document.querySelectorAll('.step-card').forEach(c => c.classList.remove('checked'));
+        document.getElementById('final-msg').style.display = 'none';
+        localStorage.removeItem(STORAGE_KEY);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 6. PAUSE 모달 관련
+    function openPause() {
+        document.getElementById('pause-overlay').style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closePause(e) {
+        if (e && e.target.id !== 'pause-overlay' && !e.target.classList.contains('pause-close-btn')) {
+            return;
+        }
+        document.getElementById('pause-overlay').style.display = 'none';
+        document.body.style.overflow = '';
+    }
+
+    // 초기화 및 이벤트 리스너
+    document.addEventListener('DOMContentLoaded', restoreState);
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closePause();
+    });
+</script>
+
+</body>
+</html>
